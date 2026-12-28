@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark" data-theme="dark">
+<head>
+    <meta name="robots" content="noindex,nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>FC SUU FUTSAL LEAGUE • 2026 он</title>
+    <link rel="canonical" href="https://galbadrakh-suu.github.io/fc-suu-dev/">
+    <meta name="fc-suu-build" content="4.9.7">
+    <!-- V4.8: default social preview. Individual articles get static Open Graph pages. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SUU FC">
+    <meta property="og:locale" content="mn_MN">
+    <meta property="og:title" content="SUU FC — Футзалын лиг 2026–2027">
+    <meta property="og:description" content="Тоглолтын хуваарь, үр дүн, байрын хүснэгт, статистик болон лигийн мэдээ.">
+    <meta property="og:url" content="https://galbadrakh-suu.github.io/fc-suu-dev/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SUU FC — Футзалын лиг 2026–2027">
+    <meta name="twitter:description" content="Тоглолтын хуваарь, үр дүн, байрын хүснэгт, статистик болон лигийн мэдээ.">
+    <meta name="theme-color" content="#0b1525">
+    <!-- V4.9.7: use the uploaded league logo for header and favicon; retain the built-in fallback. -->
+    <script src="/fc-suu-dev/site-head.js"></script>
+
+    <!-- Google Fonts: Manrope, Inter, JetBrains Mono (Full Cyrillic Ө, Ү support) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/fc-suu-dev/site-config.js"></script>
+
+    <!-- Font Awesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="/fc-suu-dev/site.css?v=5.3.7-dev023">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-500 selection:text-white"><aside class="dev-mode" role="status">DEV MODE · Синтетик өгөгдөл</aside>
+
+    <!-- ================= HEADER & PRIMARY NAVIGATION ================= -->
+    <header class="sticky top-0 z-40 bg-[#142237]/95 backdrop-blur-xl border-b border-white/[0.08]">
+        <div class="league-header-width mx-auto px-3 sm:px-5">
+            <!-- Top Brand & Controls Row -->
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Left: Emblem + League Title -->
+                <a href="#home" class="flex items-center gap-2.5 min-w-0 group" aria-label="SUU FC нүүр хуудас">
+                    <div id="leagueEmblem" class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white font-display font-extrabold text-xs tracking-tight shadow-lg shadow-brand-500/20 shrink-0 group-hover:scale-105 transition-transform">
+                        <span id="leagueEmblemFallback">SUU</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <h1 id="hdrLeagueTitle" class="font-display font-extrabold text-[13px] sm:text-base md:text-lg text-white leading-tight truncate">
+                                FC SUU FUTSAL LEAGUE
+                            </h1>
+                            <span id="hdrSeasonBadge" class="font-display font-bold text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 shrink-0">
+                                2026 он
+                            </span>
+                        </div>
+                        <p id="hdrLeagueSubtitle" class="text-[11px] text-slate-400 truncate">
+                            Компанийн дотоод футзалын лиг
+                        </p>
+                    </div>
+                </a>
+
+                <!-- Right: Static Sync Indicator + Auth Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" id="themeToggle" class="theme-toggle" title="Цайвар горим (Day)" aria-label="Цайвар горим (Day)" aria-pressed="false">
+                        <span id="themeToggleIcon" class="theme-icon" aria-hidden="true">☀</span>
+                        <span id="themeToggleLabel" class="theme-label">Day</span>
+                    </button>
+                    <!-- Connection Status Badge -->
+                    <button type="button" id="syncStatusBadge" onclick="retrySheetsConnection()" title="Google Sheets холболтыг шалгах" aria-live="polite" class="select-none flex items-center gap-1 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-display font-bold bg-amber-500/10 text-amber-400 border border-amber-500/25">
+                        <span id="syncStatusLabel">🟡 Холбож байна</span>
+                    </button>
+
+                    <!-- Dynamic Login / Admin Panel Button -->
+                    <div id="headerAuthControls" class="flex items-center gap-1.5"></div>
+                    <button type="button" id="mainBurger" class="mobile-burger" aria-label="Үндсэн цэс нээх" aria-expanded="false" aria-controls="leagueNav"><span aria-hidden="true">☰</span></button>
+                </div>
+            </div>
+
+            <!-- Primary navigation -->
+            <nav id="leagueNav" aria-label="Үндсэн цэс" class="border-t border-white/[0.06] py-2 font-display font-bold">
+                <button type="button" onclick="switchMainTab('schedule',true,false)" id="nav-schedule" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">⚽</span><span class="nav-label">Хуваарь &amp; Хүснэгт</span></button>
+                <button type="button" onclick="switchMainTab('teams',true,false)" id="nav-teams" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">👥</span><span class="nav-label">Баг &amp; Тоглогчид</span></button>
+                <button type="button" onclick="switchMainTab('scorers',true,false)" id="nav-scorers" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">🎯</span><span class="nav-label">Мэргэн буучид</span></button>
+                <button type="button" onclick="switchMainTab('stats',true,false)" id="nav-stats" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📊</span><span class="nav-label">Статистик</span></button>
+
+                <button type="button" onclick="switchMainTab('media',true,false)" id="nav-media" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">LIVE &amp; Бичлэг</span></button>
+                <button type="button" onclick="switchMainTab('news',true,false)" id="nav-news" class="px-3 py-2 rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5"><span class="nav-icon" aria-hidden="true">📰</span><span class="nav-label">Мэдээ</span></button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main id="mainContent" class="max-w-5xl mx-auto w-full px-3 sm:px-5 py-4 sm:py-6 flex-grow space-y-6">
+
+        <div id="syncNotice" hidden class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 space-y-2" role="status">
+            <p id="syncNoticeText"></p>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="retrySheetsConnection()" class="px-3 py-2 bg-[#192940] rounded-lg font-bold text-white">↻ Дахин холбох</button>
+                <a id="apiCheckLink" target="_blank" rel="noopener noreferrer" class="underline">API шалгах</a>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: БАЙРЫН ХҮСНЭГТ + ШАГНАЛЫН САН ================= -->
+        <section id="tab-standings" class="hidden space-y-6">
+            <div class="space-y-3.5">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                        <h2 id="standingsTitle" class="text-lg sm:text-xl font-display font-extrabold text-white">
+                            Байрын хүснэгт
+                        </h2>
+                        <p id="standingsSubtitle" class="text-xs text-slate-400">
+                            8 тойргийн нийлбэр дүнгээр 1-р байрын баг шууд аварга болно (Play-off байхгүй)
+                        </p>
+                    </div>
+
+                    <!-- Standings view modes -->
+                    <div id="standingsModes" class="inline-flex p-1 rounded-xl bg-[#142237] border border-white/[0.08] self-start sm:self-auto">
+                        <button type="button" onclick="setTableMode('detailed')" id="tmode-detailed" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all">
+                            Дэлгэрэнгүй
+                        </button>
+                        <button type="button" onclick="setTableMode('form')" id="tmode-form" class="px-3 py-1.5 rounded-lg text-xs font-display font-bold transition-all">
+                            Сүүлийн 5 тоглолт
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive League Table Card -->
+                <div class="fotmob-card rounded-2xl overflow-hidden shadow-lg">
+                    <div id="standingsTableWrapper" class="w-full overflow-x-auto no-scrollbar"></div>
+                </div>
+
+                <!-- Table Column Legend -->
+                <div class="text-[11px] text-slate-400 px-1 flex flex-wrap gap-x-3 gap-y-1">
+                    <span><strong class="text-slate-200 font-mono">ТГ</strong> — Тоглосон</span>
+                    <span><strong class="text-emerald-400 font-mono">Х</strong> — Хожил</span>
+                    <span><strong class="text-slate-200 font-mono">Т</strong> — Тэнцээ</span>
+                    <span><strong class="text-rose-400 font-mono">ХГ</strong> — Хожигдол</span>
+                    <span><strong class="text-slate-200 font-mono">ОГ-АГ</strong> — Оруулсан/Алдсан</span>
+                    <span><strong class="text-slate-200 font-mono">ГЗ</strong> — Гоолын зөрүү</span>
+                </div>
+
+                <!-- FIFA Tie-Breaker Rules Card -->
+                <div class="fotmob-card rounded-2xl p-4 text-xs text-slate-300 space-y-1.5">
+                    <div class="font-display font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-brand-400"></i>
+                        <span id="tieBreakerTitle">Оноо тэнцсэн үеийн эрэмбэ (FIFA футзалын стандарт)</span>
+                    </div>
+                    <p id="tieBreakerText" class="text-slate-400 leading-relaxed">
+                        1) Нийт оноо (ОНОО) → 2) Гоолын зөрүү (ГЗ) → 3) Оруулсан гоол (ОГ) → 4) Оноо тэнцсэн багуудын хоорондын тоглолтын үр дүн (Оноо, ГЗ, ОГ) → 5) Fair Play карт (Шар -1, Улаан -3). Тоглолт 3:0-ээр эрт дуусахгүй, цагаа дуусгаж тоглоно.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 1: ТОГЛОЛТЫН ХУВААРЬ ================= -->
+        <section id="tab-schedule">
+          <div class="home-layout"><div class="home-schedule space-y-3.5">
+            <!-- Schedule Header -->
+            <div id="scheduleHeading" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 id="schedTitle" class="text-lg sm:text-xl font-display font-extrabold text-white">
+                        Тоглолтын хуваарь & Үр дүн
+                    </h2>
+                    <p id="schedSubtitle" class="text-xs text-slate-400">
+                        Пүрэв гараг бүр • 3 баг ирж тойргоор тоглоно, 1 баг өнжинө
+                    </p>
+                </div>
+                <a id="homeScheduleLink" class="news-button" href="#schedule" hidden>Бүх тоглолтын хуваарь →</a>
+            </div>
+
+            <!-- Horizontal Round Filter Pills -->
+            <div id="roundPillsBar" aria-label="Тойрог сонгох"></div>
+            <div id="mobileRoundControl" hidden></div>
+
+            <!-- Active Team Filter Banner (Shown when user clicks "Хуваарь харах →" from Teams tab) -->
+            <div id="teamScheduleFilterBanner" class="hidden"></div>
+
+            <!-- FotMob Round Cards & Expandable Match Rows -->
+            <div id="scheduleCardsContainer" class="space-y-4"></div>
+            <div id="mobileHomeStandings" hidden></div>
+          </div><aside id="homeOverview" class="home-overview" aria-label="Лигийн товч статистик"><div class="home-overview-card"><h3 class="home-overview-title">⚽ Нийт явагдсан тоглолт</h3><p class="home-overview-note">Мэдээлэл ачаалж байна…</p></div></aside><aside class="news-box home-news" aria-label="Сүүлийн мэдээ"><div class="news-actions"><h3>📰 Сүүлийн мэдээ</h3></div><div id="homeNewsContent" aria-live="polite"></div><button type="button" class="news-button home-news-all" onclick="switchMainTab('news');window.scrollTo({top:0,behavior:'smooth'})">Бүх мэдээ →</button></aside></div>
+        </section>
+
+        <section id="schedulePrizePool" class="hidden pt-2 border-t border-white/[0.08]">
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+                        <span>🏆</span>
+                        <span id="prizeSecTitle">Шагналын сан & Тэмцээний төсөв</span>
+                    </h3>
+                    <p id="prizeSecSubtitle" class="text-xs text-slate-400">
+                        FC SUU FUTSAL LEAGUE 2026 оны нийт шагналын сан ба хуваарилалт
+                    </p>
+                </div>
+
+                <!-- 3 Funding Summary Cards -->
+                <div id="prizeSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+                <!-- 2 Winner Breakdown Cards -->
+                <div id="prizeAwardsCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: МЭРГЭН БУУЧИД ================= -->
+        <section id="tab-scorers" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-display font-extrabold text-white">
+                        Мэргэн буучид
+                    </h2>
+                    <p class="text-xs text-slate-400">
+                        Авто гоолыг (<span class="text-rose-400 font-semibold">Авто гоол</span>) хувийн мэргэн буучийн гоолд тооцохгүй
+                    </p>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="scorerSearchInput" oninput="renderScorersTab()" placeholder="Тамирчин эсвэл багаар хайх..." class="w-full bg-[#192940] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                </div>
+            </div>
+
+            <div id="scorerModes" class="v5-scorer-modes"></div>
+            <div id="scorersListCard" class="fotmob-card rounded-2xl overflow-hidden shadow-lg"></div>
+            <p class="text-xs text-slate-400">Ассистын дүн нь бүртгэсэн дамжуулалтаар тооцогдоно. Хуучин бүртгэлгүй гоолыг автоматаар ассистгүй гэж үзэхгүй.</p>
+        </section>
+
+        <!-- ================= TAB 4: БАГУУД & ТОГЛОГЧИД ================= -->
+        <section id="tab-teams" class="hidden space-y-6">
+            <div>
+                <h2 class="text-lg sm:text-xl font-display font-extrabold text-white">
+                    Багуудын бүрэлдэхүүн
+                </h2>
+                <p id="teamsSubtitle" class="text-xs text-slate-400">
+                    Нийт 4 баг • Баг бүрийн бүрэлдэхүүн, өнжих тойрог болон тоглолтын хуваарь
+                </p>
+            </div>
+
+            <!-- 4 Team Cards -->
+            <div id="teamsGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <!-- Searchable All-Players Roster Directory -->
+            <div class="pt-4 border-t border-white/[0.08] space-y-3">
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div><h3 class="text-base font-display font-extrabold text-white">Тоглогчдын нэгдсэн хайлт</h3><p id="directoryCountText" class="text-xs text-slate-400" aria-live="polite"></p></div>
+                        <button type="button" class="stat-chip shrink-0" onclick="resetPlayerDirectory()">Шүүлтүүр арилгах</button>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="search" id="directorySearchInput" aria-label="Тоглогч хайх" oninput="renderPlayerDirectory()" placeholder="Нэр, #дугаар, баг хайх..." class="w-full bg-[#192940] border border-white/[0.08] rounded-xl pl-8 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div class="directory-filters">
+                        <label>Баг<select id="directoryTeamFilter" onchange="renderPlayerDirectory()"></select></label>
+                        <label>Байрлал<select id="directoryPosFilter" onchange="renderPlayerDirectory()">
+                            <option value="ALL">Бүх байрлал</option><option value="Хаалгач">Хаалгач</option><option value="Хамгаалагч">Хамгаалагч</option><option value="Довтлогч">Довтлогч</option><option value="Тодорхойгүй">Тодорхойгүй</option>
+                        </select></label>
+                        <label>Төлөв<select id="directoryStatusFilter" onchange="renderPlayerDirectory()">
+                            <option value="ALL">Бүх тоглогч</option><option value="active" selected>Идэвхтэй</option><option value="left">Багаас гарсан</option><option value="captain">Ахлагч</option><option value="vice">Дэд ахлагч</option>
+                        </select></label>
+                        <label>Статистик<select id="directoryStatsFilter" onchange="renderPlayerDirectory()">
+                            <option value="ALL">Бүгд</option><option value="scored">Гоолтой</option><option value="noGoals">Гоол бүртгэгдээгүй</option><option value="multi">2+ гоолтой тоглолт</option><option value="hat">3+ гоолтой тоглолт</option><option value="cards">Карттай</option><option value="red">Улаан карттай</option><option value="own">Авто гоолтой</option>
+                        </select></label>
+                        <label>Эрэмбэлэх<select id="directorySort" onchange="renderPlayerDirectory()">
+                            <option value="team">Баг / ахлагч эхэнд</option><option value="nameAsc">Нэр (А–Я)</option><option value="nameDesc">Нэр (Я–А)</option><option value="number">Дугаар (багаас их)</option><option value="goals">Гоол (ихээс бага)</option><option value="scoringMatches">Гоолтой тоглолт</option><option value="hat">3+ гоолтой тоглолт</option><option value="winner">Шийдвэрлэх гоол</option><option value="yellow">Шар карт</option><option value="red">Улаан карт</option><option value="fair">Fair Play торгууль (багаас их)</option>
+                        </select></label>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Нэр дээр дарж хувийн профайл нээнэ. Статистик зөвхөн дууссан тоглолтын бүртгэгдсэн мэдээлэлд үндэслэнэ.</p>
+                </div>
+
+                <div class="fotmob-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#142237] text-[11px] font-display font-bold uppercase text-slate-400 border-b border-white/[0.08]">
+                                <tr><th class="py-3 px-3 w-12">#</th><th class="py-3 px-3">Тоглогч</th><th class="py-3 px-3 text-center" title="Бүртгэгдсэн гоол">⚽</th><th class="py-3 px-3 text-center" title="Шар карт">🟨</th><th class="py-3 px-3 text-center" title="Улаан карт">🟥</th></tr>
+                            </thead>
+                            <tbody id="directoryTableBody" class="divide-y divide-white/[0.06]"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="tab-stats" class="hidden space-y-4">
+            <div><h2 class="text-xl font-display font-extrabold text-white">Лигийн статистик</h2><p class="text-xs text-slate-400 mt-1">Зөвхөн дууссан тоглолтоор автоматаар тооцно. Нэмэлт бүртгэл шаардахгүй.</p></div>
+            <div id="statsNav" class="flex flex-wrap gap-2"></div>
+            <div id="statsFilters" class="flex flex-wrap gap-2"></div>
+            <div id="statsContent" class="space-y-3"></div>
+        </section>
+        <section id="tab-calendar" class="hidden space-y-4">
+            <div><h2 class="text-xl font-display font-extrabold text-white">Тоглолтын календарь</h2><p class="text-xs text-slate-400 mt-1">Тоглолттой өдрийг сонгоод тойргийн мэдээллийг харна.</p></div>
+            <div class="fotmob-card rounded-2xl p-3 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><button class="stat-chip" onclick="changeCalendarMonth(-1)" aria-label="Өмнөх сар">‹</button><h3 id="calendarMonthLabel" class="font-display font-extrabold text-white"></h3><button class="stat-chip" onclick="changeCalendarMonth(1)" aria-label="Дараагийн сар">›</button></div>
+                <div class="flex justify-end"><button class="stat-chip" onclick="calendarToday()">Өнөөдөр</button></div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+            <div id="calendarDetails" class="space-y-3"></div>
+        </section>
+        <section id="tab-media" class="hidden space-y-4">
+            <h2 class="font-display font-extrabold text-xl">LIVE &amp; Бичлэг</h2>
+            <div id="mediaTabs" class="news-actions" aria-label="Дамжуулалт ба бичлэг">
+                <button type="button" class="news-button" data-media-tab="live" aria-pressed="true">Шууд дамжуулалт</button>
+                <button type="button" class="news-button" data-media-tab="archive" aria-pressed="false">Бичлэгүүд</button>
+            </div>
+            <p id="mediaLoadStatus" class="news-muted" role="status" hidden></p>
+            <div id="mediaPlayer" class="media-player" hidden></div>
+            <div id="mediaContent" class="space-y-3"></div>
+        </section>
+        <section id="tab-news" class="hidden space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2"><div><h2 class="text-xl font-display font-extrabold text-white">Лигийн мэдээ</h2><p class="text-xs text-slate-400 mt-1">Тойргийн тойм, онцлох амжилт, зарлал</p></div><button type="button" class="news-button" onclick="refreshPublicNews(true)">↻ Шинэчлэх</button></div>
+            <div id="newsContent" class="space-y-3" aria-live="polite"><p class="news-muted">Мэдээ ачаалж байна…</p></div>
+        </section>
+        <section id="tab-guidelines" class="hidden space-y-4" aria-labelledby="guidelinesTitle">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div><h2 id="guidelinesTitle" class="text-xl font-display font-extrabold text-white">Тэмцээний удирдамж</h2><p class="text-xs text-slate-400 mt-1">Лигийн албан ёсны удирдамжийн сканнердсан хуудсууд</p></div>
+                <button type="button" id="guidelinesRefresh" class="news-button" onclick="loadGuidelines(true)">↻ Шинэчлэх</button>
+            </div>
+            <p id="guidelinesStatus" class="news-box news-muted" role="status" aria-live="polite">Удирдамж ачаалж байна…</p>
+            <div id="guidelinesPages" class="guideline-pages"></div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="border-t border-white/[0.07] bg-[#0b1525] py-5 px-4 text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto flex flex-col items-center justify-center gap-2 text-center">
+            <span><span id="footerText">© 2026 он · Сүү ХК-ийн сонирхлын клуб</span> · V5.3.3</span>
+            <a id="footerGuidelinesLink" class="home-overview-link" href="#guidelines">Удирдамж</a>
+        </div>
+        <details id="trafficPrivacy" class="mt-3 text-center" style="font-size:12px;line-height:1.6">
+            <summary style="cursor:pointer;color:var(--news-accent);text-decoration:underline">Мэдээлэл ашиглалт</summary>
+            <div class="news-box" style="max-width:680px;margin:8px auto;text-align:left">
+                <p>Вебийн хэрэглээг сайжруулах зорилгоор өдөр, цэс, нийтэлсэн мэдээний ID болон үзэлтийн нийлбэр тоог бүртгэнэ. Энэ тоолуур Google Analytics ашиглахгүй, нэр, имэйл, IP хаяг, хэрэглэгчийн ID, төхөөрөмжийн ID, күүки, эх холбоосыг статистикийн хүснэгтэд хадгалахгүй. Үйлчилгээг ажиллуулж буй Google болон GitHub нь хэвийн сүлжээний болон аюулгүй байдлын бүртгэл хөтөлж болно.</p>
+                <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="trafficOptOut"> Миний үзэлтийг тооцохгүй байх</label>
+                <p id="trafficPrivacyStatus" class="news-muted" aria-live="polite"></p>
+            </div>
+        </details>
+    </footer>
+
+    <!-- V4.1: public player profile (read-only) -->
+    <dialog id="playerProfileDialog" aria-labelledby="playerProfileTitle" class="player-profile-dialog">
+        <div class="profile-top"><h2 id="playerProfileTitle">Тоглогчийн профайл</h2><button id="playerProfileClose" type="button" aria-label="Профайл хаах" onclick="closePlayerProfile()" autofocus>✕</button></div>
+        <div id="playerProfileContent" class="profile-content"></div>
+    </dialog>
+
+    <!-- ================= FLOATING TOAST CONTAINER ================= -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex flex-col items-center gap-2 pointer-events-none w-[92vw] max-w-sm"></div>
+
+    <!-- ================= APPLICATION SCRIPT (GOOGLE SHEETS + STATE ENGINE) ================= -->
+    <script src="./v51-stats.js?v=5.3.1-dev023"></script>
+    <script type="module" src="/fc-suu-dev/app.js?v=5.3.7-league-only-dev022-fix"></script>
+</body>
+</html>
