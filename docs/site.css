@@ -713,3 +713,9 @@
 }
 
 .dev-mode{padding:.45rem 1rem;background:#fcd34d;color:#2a210c;font:700 .85rem system-ui;text-align:center}
+.ab-match-data {
+  overflow: auto;
+  max-height: 18rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
