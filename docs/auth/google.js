@@ -50,9 +50,9 @@ if (location.pathname===callback) {
         sessionStorage.removeItem(stateKey);
         const code = params.get('code'), state = params.get('state');
         if (!code || pending?.state !== state) throw Error('DEV Google баталгаажуулалт тасарсан. Дахин нэвтэрнэ үү.');
-        const {token} = await call('devGoogleFinish',{code,state,verifier:pending.verifier});
+        const {token,auditGap} = await call('devGoogleFinish',{code,state,verifier:pending.verifier});
         if (!/^[a-f0-9]{64}$/.test(token || '')) throw Error('DEV сесс үүсээгүй.');
-        sessionStorage.setItem(sessionKey,JSON.stringify({token}));
+        sessionStorage.setItem(sessionKey,JSON.stringify({token,auditGap:auditGap===true}));
         location.replace('../admin/');
     } catch (error) {
         status.textContent = error.message;
